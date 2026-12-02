@@ -183,8 +183,33 @@
         .user-profile-pill {
             display: none; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.18);
             border: 1.5px solid var(--accent-green); padding: 5px 9px; border-radius: 15px; 
-            font-size: 11px; font-weight: 900; color: #10b981; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+            font-size: 10.5px; font-weight: 900; color: #10b981; cursor: pointer; white-space: nowrap; flex-shrink: 0;
         }
+
+        .wallet-popover {
+            display: none;
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 60px);
+            right: 10px;
+            width: 245px;
+            max-width: calc(100vw - 20px);
+            background: #111827;
+            border: 1.5px solid var(--accent-green);
+            border-radius: 10px;
+            padding: 10px;
+            z-index: 6000;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85);
+        }
+        .wallet-popover-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 4px;
+            border-bottom: 1px solid #1f2937;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .wallet-popover-row:last-of-type { border-bottom: none; }
 
         /* FULL-SCREEN BALANCED 14-BUTTON GRID */
         .floating-workspace {
@@ -366,9 +391,18 @@
             <button class="action-btn signup-theme" onclick="openModal('signup-modal')">Sign Up</button>
         </div>
 
-        <div id="userProfilePill" class="user-profile-pill" onclick="openExternalUserProfile()" title="Click to open User Profile">
-            🪙 <span id="navSkyBal">0</span> <span id="navTokenName">SKY</span> ▼
+        <div id="userProfilePill" class="user-profile-pill" onclick="toggleWalletPopover(event)" title="Click to view all token balances">
+            🪙 <span id="navSkyBal">0</span> <span id="navTokenName">SKY</span> | <span id="navSummaryBadges">BLH:0 JKR:0</span> ▼
         </div>
+    </div>
+
+    <div id="walletPopover" class="wallet-popover" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #1f2937; padding-bottom:4px;">
+            <span style="font-size:11px; font-weight:900; color:var(--primary-sky);">💼 ALL TOKEN BALANCES</span>
+            <span id="popoverUidLabel" style="font-size:10px; color:#9ca3af;"></span>
+        </div>
+        <div id="walletPopoverList" style="max-height:180px; overflow-y:auto;"></div>
+        <button class="action-btn signup-theme" style="width:100%; margin-top:8px; padding:7px; font-size:10px;" onclick="closeWalletPopover(); openExternalUserProfile();">Open Full Profile & Wallet</button>
     </div>
 
     <div id="admin-mini-box">
@@ -612,6 +646,18 @@
             return sponsorId;
         }
 
+        function toggleWalletPopover(event) {
+            if (event) event.stopPropagation();
+            const pop = document.getElementById('walletPopover');
+            if (!pop) return;
+            pop.style.display = pop.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function closeWalletPopover() {
+            const pop = document.getElementById('walletPopover');
+            if (pop) pop.style.display = 'none';
+        }
+
         function openExternalUserProfile() {
             const profileUrl = (adminData.links && adminData.links["User Profile"]) ? adminData.links["User Profile"].trim() : "";
             const activeUserId = (localStorage.getItem('mgsml_active_user') || "").trim().toUpperCase();
@@ -794,6 +840,7 @@
         }
 
         window.addEventListener('click', (e) => {
+            closeWalletPopover();
             const miniBox = document.getElementById('admin-mini-box');
             const brand = document.querySelector('.brand-container');
             if (miniBox && brand && miniBox.style.display === 'flex' && !miniBox.contains(e.target) && !brand.contains(e.target)) {
@@ -1373,19 +1420,58 @@
         }
 
         function getTokenBalance(data, tokenName) {
+            const upper = tokenName.toUpperCase();
             if (data.wallets && typeof data.wallets === 'object') {
                 if (data.wallets[tokenName] !== undefined && data.wallets[tokenName] !== null) {
-                    return Number(data.wallets[tokenName]);
+                    return Number(data.wallets[tokenName]) || 0;
                 }
-                const foundKey = Object.keys(data.wallets).find(k => k.toUpperCase() === tokenName.toUpperCase());
-                if (foundKey && data.wallets[foundKey] !== undefined) {
-                    return Number(data.wallets[foundKey]);
+                const foundKey = Object.keys(data.wallets).find(k => k.toUpperCase() === upper);
+                if (foundKey && data.wallets[foundKey] !== undefined && data.wallets[foundKey] !== null) {
+                    return Number(data.wallets[foundKey]) || 0;
                 }
             }
-            if (tokenName.toUpperCase() === "SKY") {
-                return Number(data.tokenBalance ?? data.skyBalance ?? data.sky ?? 0);
+            if (upper === "SKY") {
+                return Number(data.tokenBalance ?? data.skyBalance ?? data.sky ?? 0) || 0;
             }
-            return Number(data[tokenName.toLowerCase() + "Balance"] ?? data[tokenName] ?? 0);
+            if (upper === "BLH") {
+                return Number(data.bullishBalance ?? data.blhBalance ?? data.blh ?? 0) || 0;
+            }
+            if (upper === "JKR") {
+                return Number(data.jokerBalance ?? data.jkrBalance ?? data.jkr ?? 0) || 0;
+            }
+            return Number(data[tokenName.toLowerCase() + "Balance"] ?? data[tokenName] ?? 0) || 0;
+        }
+
+        function renderAllTokenBalancesUI(data, uid) {
+            const activeTk = data.tokenName || "SKY";
+            const primaryBal = getTokenBalance(data, activeTk);
+            const blhBal = getTokenBalance(data, "BLH");
+            const jkrBal = getTokenBalance(data, "JKR");
+
+            document.getElementById('navSkyBal').innerText = primaryBal;
+            document.getElementById('navTokenName').innerText = activeTk;
+            document.getElementById('navSummaryBadges').innerText = `BLH:${blhBal} JKR:${jkrBal}`;
+
+            const uidLabel = document.getElementById('popoverUidLabel');
+            if (uidLabel) uidLabel.innerText = uid || "";
+
+            const listEl = document.getElementById('walletPopoverList');
+            if (!listEl) return;
+
+            const priorityTokens = ["SKY", "BLH", "JKR"];
+            const otherTokens = globalTokens.filter(t => !priorityTokens.includes(t));
+            const orderedTokens = [...priorityTokens, ...otherTokens];
+
+            listEl.innerHTML = orderedTokens.map(tk => {
+                const val = getTokenBalance(data, tk);
+                const highlightColor = val > 0 ? "#facc15" : "#9ca3af";
+                return `
+                    <div class="wallet-popover-row">
+                        <span style="color:#e2e8f0;">${tk}</span>
+                        <span style="color:${highlightColor};">${val}</span>
+                    </div>
+                `;
+            }).join("");
         }
 
         function openForgotPassword() {
@@ -1448,12 +1534,7 @@
                         const data = doc.data();
                         document.getElementById('authGroup').style.display = 'none';
                         document.getElementById('userProfilePill').style.display = 'flex';
-                        
-                        const activeTk = data.tokenName || "SKY";
-                        const primaryBal = getTokenBalance(data, activeTk);
-
-                        document.getElementById('navSkyBal').innerText = primaryBal;
-                        document.getElementById('navTokenName').innerText = activeTk;
+                        renderAllTokenBalancesUI(data, activeUserId);
                     }
                 }, (e) => {
                     console.error("Session sync error:", e);
