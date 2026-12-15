@@ -169,6 +169,7 @@
             border: 1.5px solid #7dd3fc; padding: 5px 9px; font-size: 10px; font-weight: 900;
             border-radius: 6px; cursor: pointer; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
             text-transform: uppercase; transition: all 0.2s ease-in-out; white-space: nowrap;
+            position: relative; z-index: 2; pointer-events: auto;
         }
         .action-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(56, 189, 248, 0.7); }
         .action-btn.signup-theme {
@@ -313,6 +314,7 @@
         .modal-box {
             background: #111827; border: 1px solid #1f2937; padding: 22px; border-radius: 12px;
             width: 100%; max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); max-height: 88dvh; overflow-y: auto;
+            position: relative; z-index: 10001;
         }
         .custom-input {
             width: 100%; padding: 10px; margin: 8px 0; background: #030712; border: 1px solid #1f2937;
@@ -415,7 +417,7 @@
         ✨ Enter Home / Inter Home ✨
     </div>
 
-    <!-- SIGN-UP MODAL -->
+    <!-- SIGN-UP MODAL (Email verification step removed) -->
     <div id="signup-modal" class="modal-overlay">
         <div class="modal-box">
             <button class="modal-close" onclick="closeModal('signup-modal')">✕</button>
@@ -496,7 +498,7 @@
         </div>
     </div>
 
-    <!-- MASTER ADMIN CMS MODAL -->
+    <!-- MASTER ADMIN CMS MODAL (Includes APK Download Link & Clickable Download APK Button) -->
     <div id="admin-panel-modal" class="modal-overlay">
         <div class="modal-box" style="max-width:650px;">
             <button class="modal-close" onclick="closeModal('admin-panel-modal')">✕</button>
@@ -506,6 +508,17 @@
                 <span style="font-size:12px; font-weight:bold; color:var(--gold);">Change Admin Security Password:</span>
                 <input type="text" id="new-admin-pass" class="custom-input" placeholder="Enter new custom admin password">
                 <button class="action-btn" style="background:linear-gradient(135deg, #f59e0b, #d97706); width:100%; margin-top:5px;" onclick="updateAdminPassword()">Update Admin Password</button>
+            </div>
+
+            <!-- APK DOWNLOAD LINK & BUTTON FIX -->
+            <div style="background:#030712; padding:12px; border-radius:8px; border:1px solid #10b981; margin-bottom:12px;">
+                <p style="font-size:12px; font-weight:bold; color:var(--accent-green); margin-top:0;">📲 APK Download Link & Download Button:</p>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="url" id="admin-apk-link-input" class="custom-input" style="margin:0; flex:1; min-width:200px;" placeholder="https://example.com/mgsml-sky.apk">
+                    <button type="button" id="admin-save-apk-btn" class="action-btn signup-theme" style="padding:10px 14px; font-size:11px;" onclick="saveApkDownloadLink()">Save APK Link</button>
+                    <button type="button" id="admin-download-apk-btn" class="action-btn" style="padding:10px 14px; font-size:11px;" onclick="triggerApkDownload()">Download APK</button>
+                </div>
+                <div id="admin-apk-status" style="font-size:11px; color:#9ca3af; margin-top:6px;">Paste APK link and click Save APK Link, then click Download APK.</div>
             </div>
 
             <div style="background:#030712; padding:12px; border-radius:8px; border:1px solid #1f2937; margin-bottom:12px;">
@@ -535,6 +548,10 @@
     </div>
 
     <script>
+        // Session inactivity timeout: 10 days
+        const SESSION_MAX_DAYS = 10;
+        const SESSION_MAX_MS = SESSION_MAX_DAYS * 24 * 60 * 60 * 1000;
+
         let unsubscribeCms = null;
         let unsubscribeSession = null;
 
@@ -613,6 +630,7 @@
 
         let adminData = { 
             links: {}, 
+            apkDownloadUrl: "",
             tokensConfig: { selectedToken: "SKY", tokenAmount: 500 },
             referralConfig: { token: "SKY", amount: 100 },
             broadcastMessage: "Welcome to MGSML Sky Project! Sign up now to receive 500 SKY Tokens instantly in your wallet, and earn 100 Tokens for every direct referral. All ecosystem tokens are scheduled for global exchange listing between 2027 and 2028."
@@ -634,6 +652,36 @@
                 if (!win) {
                     window.location.href = url;
                 }
+            }
+        }
+
+        function isSessionExpired(lastActiveIso) {
+            const lastMs = lastActiveIso ? Date.parse(lastActiveIso) : NaN;
+            if (Number.isNaN(lastMs)) return true;
+            return (Date.now() - lastMs) > SESSION_MAX_MS;
+        }
+
+        function clearExpiredSessionUI() {
+            if (unsubscribeSession) {
+                unsubscribeSession();
+                unsubscribeSession = null;
+            }
+            localStorage.removeItem('mgsml_active_user');
+            const pill = document.getElementById('userProfilePill');
+            const authGroup = document.getElementById('authGroup');
+            if (pill) pill.style.display = 'none';
+            if (authGroup) authGroup.style.display = 'flex';
+            closeWalletPopover();
+        }
+
+        async function touchUserActivity(uid) {
+            if (!uid) return;
+            try {
+                await db.collection("users").doc(uid).set({
+                    lastActive: new Date().toISOString()
+                }, { merge: true });
+            } catch (e) {
+                console.log("Activity update note:", e);
             }
         }
 
@@ -863,6 +911,69 @@
             }
         }
 
+        async function saveApkDownloadLink() {
+            const apkInput = document.getElementById('admin-apk-link-input');
+            const statusEl = document.getElementById('admin-apk-status');
+            const apkUrl = apkInput ? apkInput.value.trim() : "";
+
+            if (!apkUrl || !apkUrl.startsWith("http")) {
+                alert("Please enter a valid APK URL starting with http:// or https://");
+                return;
+            }
+
+            adminData.apkDownloadUrl = apkUrl;
+            if (!adminData.links) adminData.links = {};
+            adminData.links["APK Download"] = apkUrl;
+
+            try {
+                await db.collection("settings").doc("admin_cms").set({
+                    apkDownloadUrl: apkUrl,
+                    links: { "APK Download": apkUrl }
+                }, { merge: true });
+                if (statusEl) {
+                    statusEl.style.color = "#10b981";
+                    statusEl.innerText = "✔ APK download link saved: " + apkUrl;
+                }
+                alert("✔ APK download link saved!");
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.color = "#ef4444";
+                    statusEl.innerText = "Saved locally; Firestore sync note: " + (err.message || err);
+                }
+            }
+        }
+
+        function triggerApkDownload() {
+            const apkInput = document.getElementById('admin-apk-link-input');
+            const statusEl = document.getElementById('admin-apk-status');
+            const inputUrl = apkInput ? apkInput.value.trim() : "";
+            const targetUrl = inputUrl || adminData.apkDownloadUrl || (adminData.links && adminData.links["APK Download"]) || "";
+
+            if (!targetUrl || !targetUrl.startsWith("http")) {
+                if (statusEl) {
+                    statusEl.style.color = "#ef4444";
+                    statusEl.innerText = "❌ Please enter a valid APK URL first!";
+                }
+                alert("Please enter a valid APK download link first!");
+                return;
+            }
+
+            adminData.apkDownloadUrl = targetUrl;
+            const linkEl = document.createElement("a");
+            linkEl.href = targetUrl;
+            linkEl.setAttribute("download", "MGSML-Sky-Project.apk");
+            linkEl.setAttribute("target", "_blank");
+            linkEl.rel = "noopener noreferrer";
+            document.body.appendChild(linkEl);
+            linkEl.click();
+            document.body.removeChild(linkEl);
+
+            if (statusEl) {
+                statusEl.style.color = "#38bdf8";
+                statusEl.innerText = "⬇ Starting APK download from: " + targetUrl;
+            }
+        }
+
         function loadAdminData() {
             if (unsubscribeCms) {
                 unsubscribeCms();
@@ -872,6 +983,7 @@
                     const fetched = doc.data();
                     adminData = {
                         links: fetched.links || {},
+                        apkDownloadUrl: fetched.apkDownloadUrl || (fetched.links && fetched.links["APK Download"]) || "",
                         tokensConfig: fetched.tokensConfig || { selectedToken: "SKY", tokenAmount: 500 },
                         referralConfig: fetched.referralConfig || { token: "SKY", amount: 100 },
                         broadcastMessage: fetched.broadcastMessage || "Welcome to MGSML Sky Project! Sign up now to receive 500 SKY Tokens instantly in your wallet."
@@ -879,6 +991,7 @@
                 } else {
                     adminData = { 
                         links: {}, 
+                        apkDownloadUrl: "",
                         tokensConfig: { selectedToken: "SKY", tokenAmount: 500 },
                         referralConfig: { token: "SKY", amount: 100 },
                         broadcastMessage: "Welcome to MGSML Sky Project! Sign up now to receive 500 SKY Tokens instantly in your wallet."
@@ -891,6 +1004,17 @@
         }
 
         function renderAdminInputs() {
+            const apkInput = document.getElementById('admin-apk-link-input');
+            const apkStatus = document.getElementById('admin-apk-status');
+            const currentApkUrl = adminData.apkDownloadUrl || (adminData.links && adminData.links["APK Download"]) || "";
+            if (apkInput && document.activeElement !== apkInput) {
+                apkInput.value = currentApkUrl;
+            }
+            if (apkStatus && currentApkUrl) {
+                apkStatus.style.color = "#10b981";
+                apkStatus.innerText = "✔ Saved APK link: " + currentApkUrl;
+            }
+
             const broadcastInput = document.getElementById('admin-broadcast-input');
             if(broadcastInput && adminData.broadcastMessage) {
                 broadcastInput.value = adminData.broadcastMessage;
@@ -1039,12 +1163,12 @@
             const activeUserId = localStorage.getItem('mgsml_active_user');
 
             if (!activeUserId) {
-                alert("Please Sign Up First!");
-                openModal('signup-modal');
+                openModal('signin-modal');
                 return;
             }
 
             try {
+                await touchUserActivity(activeUserId);
                 let targetUrl = (adminData.links && adminData.links["Dashboard Home"]) ? adminData.links["Dashboard Home"].trim() : '';
                 
                 if (targetUrl && targetUrl.startsWith('http')) {
@@ -1055,8 +1179,7 @@
                     alert("Dashboard Home link is not configured in Admin CMS yet!");
                 }
             } catch (err) {
-                alert("Please Sign Up First!");
-                openModal('signup-modal');
+                openModal('signin-modal');
             }
         }
 
@@ -1266,6 +1389,7 @@
             }
         }
 
+        // Sign-up without email verification
         async function initiateFirebaseSignUp() {
             const name = document.getElementById('su-name').value.trim();
             const phone = document.getElementById('su-phone').value.trim();
@@ -1314,10 +1438,7 @@
                 const refBonusAmount = created.refBonusAmount;
 
                 try {
-                    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-                    if (userCredential && userCredential.user) {
-                        await userCredential.user.sendEmailVerification().catch(() => {});
-                    }
+                    await auth.createUserWithEmailAndPassword(email, password);
                 } catch (authCreateErr) {
                     console.log("Firebase Auth note:", authCreateErr.code || authCreateErr.message);
                 }
@@ -1520,22 +1641,40 @@
             }
         }
 
+        // Session check enforcing 10-day inactivity expiry
         function checkActiveSession() {
             const activeUserId = localStorage.getItem('mgsml_active_user');
-            if (!activeUserId) return;
+            if (!activeUserId) {
+                clearExpiredSessionUI();
+                return;
+            }
 
             if (unsubscribeSession) {
                 unsubscribeSession();
             }
 
+            let touchedOnLoad = false;
+
             try {
                 unsubscribeSession = db.collection("users").doc(activeUserId).onSnapshot((doc) => {
-                    if (doc.exists) {
-                        const data = doc.data();
-                        document.getElementById('authGroup').style.display = 'none';
-                        document.getElementById('userProfilePill').style.display = 'flex';
-                        renderAllTokenBalancesUI(data, activeUserId);
+                    if (!doc.exists) {
+                        clearExpiredSessionUI();
+                        return;
                     }
+                    const data = doc.data();
+                    if (isSessionExpired(data.lastActive)) {
+                        clearExpiredSessionUI();
+                        return;
+                    }
+
+                    if (!touchedOnLoad) {
+                        touchedOnLoad = true;
+                        touchUserActivity(activeUserId);
+                    }
+
+                    document.getElementById('authGroup').style.display = 'none';
+                    document.getElementById('userProfilePill').style.display = 'flex';
+                    renderAllTokenBalancesUI(data, activeUserId);
                 }, (e) => {
                     console.error("Session sync error:", e);
                 });
@@ -1544,8 +1683,7 @@
 
         function logoutUser() {
             auth.signOut().finally(() => {
-                if (unsubscribeSession) unsubscribeSession();
-                localStorage.removeItem('mgsml_active_user');
+                clearExpiredSessionUI();
                 location.reload();
             });
         }
