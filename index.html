@@ -914,11 +914,20 @@
         async function saveApkDownloadLink() {
             const apkInput = document.getElementById('admin-apk-link-input');
             const statusEl = document.getElementById('admin-apk-status');
-            const apkUrl = apkInput ? apkInput.value.trim() : "";
+            let apkUrl = apkInput ? apkInput.value.trim() : "";
 
-            if (!apkUrl || !apkUrl.startsWith("http")) {
+            if (!apkUrl || !/^https?:\/\//i.test(apkUrl)) {
+                if (statusEl) {
+                    statusEl.style.color = "#ef4444";
+                    statusEl.innerText = "❌ Please enter a valid http:// or https:// APK link!";
+                }
                 alert("Please enter a valid APK URL starting with http:// or https://");
                 return;
+            }
+
+            if (apkUrl.includes("github.com") && apkUrl.includes("/blob/") && !apkUrl.includes("?raw=1")) {
+                apkUrl = apkUrl + (apkUrl.includes("?") ? "&raw=1" : "?raw=1");
+                if (apkInput) apkInput.value = apkUrl;
             }
 
             adminData.apkDownloadUrl = apkUrl;
@@ -937,8 +946,8 @@
                 alert("✔ APK download link saved!");
             } catch (err) {
                 if (statusEl) {
-                    statusEl.style.color = "#ef4444";
-                    statusEl.innerText = "Saved locally; Firestore sync note: " + (err.message || err);
+                    statusEl.style.color = "#f59e0b";
+                    statusEl.innerText = "⚠ Saved locally; Firestore sync note: " + (err.message || err);
                 }
             }
         }
@@ -946,10 +955,14 @@
         function triggerApkDownload() {
             const apkInput = document.getElementById('admin-apk-link-input');
             const statusEl = document.getElementById('admin-apk-status');
-            const inputUrl = apkInput ? apkInput.value.trim() : "";
-            const targetUrl = inputUrl || adminData.apkDownloadUrl || (adminData.links && adminData.links["APK Download"]) || "";
+            let targetUrl = (apkInput && apkInput.value.trim()) ||
+                adminData.apkDownloadUrl ||
+                (adminData.links && adminData.links["APK Download"]) ||
+                "";
 
-            if (!targetUrl || !targetUrl.startsWith("http")) {
+            targetUrl = targetUrl.trim();
+
+            if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
                 if (statusEl) {
                     statusEl.style.color = "#ef4444";
                     statusEl.innerText = "❌ Please enter a valid APK URL first!";
@@ -958,19 +971,38 @@
                 return;
             }
 
-            adminData.apkDownloadUrl = targetUrl;
-            const linkEl = document.createElement("a");
-            linkEl.href = targetUrl;
-            linkEl.setAttribute("download", "MGSML-Sky-Project.apk");
-            linkEl.setAttribute("target", "_blank");
-            linkEl.rel = "noopener noreferrer";
-            document.body.appendChild(linkEl);
-            linkEl.click();
-            document.body.removeChild(linkEl);
+            if (targetUrl.includes("github.com") && targetUrl.includes("/blob/") && !targetUrl.includes("?raw=1")) {
+                targetUrl = targetUrl + (targetUrl.includes("?") ? "&raw=1" : "?raw=1");
+                if (apkInput) apkInput.value = targetUrl;
+            }
 
-            if (statusEl) {
-                statusEl.style.color = "#38bdf8";
-                statusEl.innerText = "⬇ Starting APK download from: " + targetUrl;
+            adminData.apkDownloadUrl = targetUrl;
+            if (!adminData.links) adminData.links = {};
+            adminData.links["APK Download"] = targetUrl;
+
+            try {
+                const linkEl = document.createElement("a");
+                linkEl.href = targetUrl;
+                linkEl.setAttribute("download", "MGSML-Sky-Project.apk");
+                linkEl.style.display = "none";
+                document.body.appendChild(linkEl);
+                linkEl.click();
+                document.body.removeChild(linkEl);
+
+                setTimeout(() => {
+                    navigateToTargetUrl(targetUrl);
+                }, 250);
+
+                if (statusEl) {
+                    statusEl.style.color = "#38bdf8";
+                    statusEl.innerText = "⬇ Downloading APK from: " + targetUrl;
+                }
+            } catch (err) {
+                window.location.href = targetUrl;
+                if (statusEl) {
+                    statusEl.style.color = "#ef4444";
+                    statusEl.innerText = "❌ Download error: " + (err.message || err);
+                }
             }
         }
 
