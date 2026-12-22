@@ -552,6 +552,10 @@
         const SESSION_MAX_DAYS = 10;
         const SESSION_MAX_MS = SESSION_MAX_DAYS * 24 * 60 * 60 * 1000;
 
+        // Existing 2000–2019 IDs remain intact; next user ID starts at MGSML2020+
+        const BASE_LAST_USER_ID = 2019;
+        const USER_ID_PREFIX = "MGSML";
+
         let unsubscribeCms = null;
         let unsubscribeSession = null;
 
@@ -689,7 +693,7 @@
             let sponsorId = (rawInput || "").trim().toUpperCase().replace(/\s+/g, "");
             if (!sponsorId) return "";
             if (/^\d+$/.test(sponsorId)) {
-                sponsorId = "MGSML" + sponsorId;
+                sponsorId = USER_ID_PREFIX + sponsorId;
             }
             return sponsorId;
         }
@@ -814,7 +818,7 @@
                 return;
             }
 
-            if (rawEmail.toUpperCase().startsWith("MGSML")) {
+            if (rawEmail.toUpperCase().startsWith(USER_ID_PREFIX)) {
                 const uid = rawEmail.toUpperCase();
                 try {
                     const docSnap = await db.collection("users").doc(uid).get();
@@ -1240,32 +1244,54 @@
             }
         }
 
+        // Sequential non-colliding ID generator preserving 2000–2019 and scaling infinitely (2020+)
         async function generateNextUserId() {
             const counterRef = db.collection("settings").doc("id_counter");
-            let newUserIdNum = 2002;
-            await db.runTransaction(async (transaction) => {
-                const counterDoc = await transaction.get(counterRef);
-                if (counterDoc.exists) {
-                    newUserIdNum = Number(counterDoc.data().lastId || 2001) + 1;
-                } else {
-                    newUserIdNum = 2002;
+
+            for (let attempt = 0; attempt < 25; attempt++) {
+                let candidateId = null;
+                let collision = false;
+
+                await db.runTransaction(async (transaction) => {
+                    const counterDoc = await transaction.get(counterRef);
+                    let currentLast = BASE_LAST_USER_ID;
+
+                    if (counterDoc.exists && counterDoc.data().lastId !== undefined) {
+                        const parsed = Number(counterDoc.data().lastId);
+                        if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+                            currentLast = Math.max(BASE_LAST_USER_ID, Math.floor(parsed));
+                        }
+                    }
+
+                    const nextNum = currentLast + 1;
+                    const testId = USER_ID_PREFIX + nextNum;
+                    const userRef = db.collection("users").doc(testId);
+                    const existingUser = await transaction.get(userRef);
+
+                    if (existingUser.exists) {
+                        transaction.set(counterRef, { lastId: nextNum }, { merge: true });
+                        collision = true;
+                        return;
+                    }
+
+                    transaction.set(counterRef, { lastId: nextNum }, { merge: true });
+                    candidateId = testId;
+                });
+
+                if (!collision && candidateId) {
+                    return candidateId;
                 }
-                if (newUserIdNum <= 2001) {
-                    newUserIdNum = 2002;
-                }
-                transaction.set(counterRef, { lastId: newUserIdNum }, { merge: true });
-            });
-            return "MGSML" + newUserIdNum;
+            }
+
+            throw new Error("Unique User ID তৈরি করা যাচ্ছে না, একটু পর আবার চেষ্টা করুন।");
         }
 
         async function createUserRecordAndRewardSponsor({ name, phone, email, password, mpin, sponsorInput }) {
             const normalizedSponsor = normalizeSponsorId(sponsorInput) || "MGSML2000";
-            let sponsorDoc = await db.collection("users").doc(normalizedSponsor).get();
-            let sponsorData = sponsorDoc.exists ? sponsorDoc.data() : null;
-            let sponsorActualId = sponsorData ? (sponsorData.userId || normalizedSponsor) : "";
-            let sponsorName = sponsorData ? (sponsorData.name || "Member") : "Root";
-
-            const newUserId = await generateNextUserId();
+            const sponsorDoc = await db.collection("users").doc(normalizedSponsor).get();
+            const sponsorData = sponsorDoc.exists ? sponsorDoc.data() : null;
+            const sponsorActualId = sponsorData ? (sponsorData.userId || normalizedSponsor) : "";
+            const sponsorName = sponsorData ? (sponsorData.name || "Member") : "Root";
 
             let bonusTokenName = "SKY";
             let bonusAmount = 500;
@@ -1288,39 +1314,66 @@
             } catch (e) {}
 
             const initialWallets = {};
-            globalTokens.forEach(tk => {
+            globalTokens.forEach((tk) => {
                 initialWallets[tk] = (tk === bonusTokenName || tk === "SKY") ? Number(bonusAmount) : 0;
             });
 
-            const finalRecord = {
-                name,
-                phone: phone || "",
-                email: email.toLowerCase(),
-                password: password || "",
-                mpin: mpin || "",
-                sponsor: sponsorActualId,
-                sponsorName: sponsorName,
-                userId: newUserId,
-                tokenName: bonusTokenName,
-                tokenBalance: Number(bonusAmount),
-                wallets: initialWallets,
-                createdAt: new Date().toISOString(),
-                lastActive: new Date().toISOString()
-            };
+            let newUserId = null;
+            let finalRecord = null;
 
-            await db.collection("users").doc(newUserId).set(finalRecord);
+            for (let attempt = 0; attempt < 15; attempt++) {
+                newUserId = await generateNextUserId();
+                const userRef = db.collection("users").doc(newUserId);
+
+                finalRecord = {
+                    name,
+                    phone: phone || "",
+                    email: email.toLowerCase(),
+                    password: password || "",
+                    mpin: mpin || "",
+                    sponsor: sponsorActualId,
+                    sponsorName: sponsorName,
+                    userId: newUserId,
+                    tokenName: bonusTokenName,
+                    tokenBalance: Number(bonusAmount),
+                    wallets: initialWallets,
+                    createdAt: new Date().toISOString(),
+                    lastActive: new Date().toISOString()
+                };
+
+                try {
+                    await db.runTransaction(async (transaction) => {
+                        const snap = await transaction.get(userRef);
+                        if (snap.exists) {
+                            throw new Error("USER_DOC_EXISTS");
+                        }
+                        transaction.set(userRef, finalRecord);
+                    });
+                    break;
+                } catch (err) {
+                    if (err.message !== "USER_DOC_EXISTS" || attempt === 14) {
+                        throw err;
+                    }
+                }
+            }
 
             if (sponsorData && sponsorActualId) {
                 const sponsorRef = db.collection("users").doc(sponsorActualId);
-                const sponsorWallets = Object.assign({}, sponsorData.wallets || {});
-                let currentSponsorRefBal = sponsorWallets[refBonusToken] !== undefined ? Number(sponsorWallets[refBonusToken]) : 0;
-                currentSponsorRefBal += Number(refBonusAmount);
-                sponsorWallets[refBonusToken] = currentSponsorRefBal;
+                await db.runTransaction(async (transaction) => {
+                    const sSnap = await transaction.get(sponsorRef);
+                    if (!sSnap.exists) return;
+                    const sData = sSnap.data();
+                    const wallets = Object.assign({}, sData.wallets || {});
+                    const currentVal = Number(wallets[refBonusToken] ?? 0) || 0;
+                    const updatedVal = currentVal + Number(refBonusAmount);
+                    wallets[refBonusToken] = updatedVal;
 
-                await sponsorRef.set({
-                    wallets: sponsorWallets,
-                    tokenBalance: refBonusToken === "SKY" ? currentSponsorRefBal : Number(sponsorData.tokenBalance ?? 0)
-                }, { merge: true });
+                    const patch = { wallets };
+                    if (refBonusToken === "SKY") {
+                        patch.tokenBalance = updatedVal;
+                    }
+                    transaction.set(sponsorRef, patch, { merge: true });
+                });
             }
 
             return {
@@ -1447,11 +1500,20 @@
                     return;
                 }
 
-                const sponsorRef = db.collection("users").doc(normalizedSponsor);
-                const sponsorDoc = await sponsorRef.get();
+                const sponsorDoc = await db.collection("users").doc(normalizedSponsor).get();
                 if (!sponsorDoc.exists) {
                     alert('Invalid Sponsor ID! Please provide a valid active sponsor.');
                     return;
+                }
+
+                try {
+                    await auth.createUserWithEmailAndPassword(email, password);
+                } catch (authErr) {
+                    if (authErr.code === 'auth/email-already-in-use') {
+                        alert('This Gmail is already registered in Auth! Please use Sign In instead.');
+                        return;
+                    }
+                    console.log("Firebase Auth note:", authErr.code || authErr.message);
                 }
 
                 const created = await createUserRecordAndRewardSponsor({
@@ -1468,12 +1530,6 @@
                 const sponsorActualId = created.sponsorActualId;
                 const refBonusToken = created.refBonusToken;
                 const refBonusAmount = created.refBonusAmount;
-
-                try {
-                    await auth.createUserWithEmailAndPassword(email, password);
-                } catch (authCreateErr) {
-                    console.log("Firebase Auth note:", authCreateErr.code || authCreateErr.message);
-                }
 
                 localStorage.setItem('mgsml_active_user', newUserId);
 
@@ -1508,7 +1564,7 @@
                 let targetEmail = identifier.toLowerCase();
                 let userIdKey = "";
 
-                if (identifier.toUpperCase().startsWith("MGSML")) {
+                if (identifier.toUpperCase().startsWith(USER_ID_PREFIX)) {
                     userIdKey = identifier.toUpperCase().replace(/\s+/g, "");
                     const docSnap = await db.collection("users").doc(userIdKey).get();
                     if (docSnap.exists) {
