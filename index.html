@@ -110,12 +110,12 @@
         .action-btn.google-theme { background: linear-gradient(135deg, #1d4ed8, #38bdf8); border-color: #93c5fd; }
         .user-profile-pill {
             display: none; align-items: center; gap: 4px; background: rgba(16, 185, 129, 0.18);
-            border: 1.5px solid var(--accent-green); padding: 5px 9px; border-radius: 15px;
-            font-size: 10.5px; font-weight: 900; color: #10b981; cursor: pointer; white-space: nowrap;
+            border: 1.5px solid var(--accent-green); padding: 6px 12px; border-radius: 15px;
+            font-size: 11px; font-weight: 900; color: #10b981; cursor: pointer; white-space: nowrap;
         }
         .wallet-popover {
             display: none; position: fixed; top: calc(env(safe-area-inset-top, 0px) + 60px); right: 10px;
-            width: 245px; max-width: calc(100vw - 20px); background: #111827; border: 1.5px solid var(--accent-green);
+            width: 265px; max-width: calc(100vw - 20px); background: #111827; border: 1.5px solid var(--accent-green);
             border-radius: 10px; padding: 10px; z-index: 6000;
         }
         .wallet-popover-row { display: flex; justify-content: space-between; padding: 5px 4px; border-bottom: 1px solid #1f2937; font-size: 11px; font-weight: 800; }
@@ -185,7 +185,7 @@
         <div class="broadcast-card">
             <h3 style="color:#0284c7; margin:0; text-align:center;">📢 MGSML Broadcast Notice</h3>
             <div id="broadcast-content-area" style="flex:1; overflow-y:auto; padding:10px; font-weight:600;"></div>
-            <button class="action-btn signup-theme" style="width:100%; padding:14px;" onclick="closeBroadcastModal()">Got It / Enter App</button>
+            <button type="button" class="action-btn signup-theme" style="width:100%; padding:14px;" onclick="closeBroadcastModal()">Got It / Enter App</button>
         </div>
     </div>
 
@@ -200,11 +200,11 @@
             <div class="brand-title">MGSML SKY PROJECT</div>
         </div>
         <div id="authGroup" class="auth-buttons-group">
-            <button class="action-btn" onclick="openModal('signin-modal')">Sign In</button>
-            <button class="action-btn signup-theme" onclick="openModal('signup-modal')">Sign Up</button>
+            <button type="button" class="action-btn" onclick="openModal('signin-modal')">Sign In</button>
+            <button type="button" class="action-btn signup-theme" onclick="openModal('signup-modal')">Sign Up</button>
         </div>
         <div id="userProfilePill" class="user-profile-pill" onclick="toggleWalletPopover(event)">
-            🪙 <span id="navSkyBal">0</span> <span id="navTokenName">SKY</span> | <span id="navSummaryBadges">BLH:0 JKR:0</span> ▼
+            💼 Wallet ▼
         </div>
     </div>
 
@@ -213,9 +213,10 @@
             <span style="font-size:11px; font-weight:900; color:var(--primary-sky);">💼 ALL TOKEN BALANCES</span>
             <span id="popoverUidLabel" style="font-size:10px; color:#9ca3af;"></span>
         </div>
+        <div id="walletPopoverSummary" style="font-size:10.5px; color:#10b981; font-weight:800; margin-bottom:6px;"></div>
         <div id="walletPopoverList" style="max-height:180px; overflow-y:auto;"></div>
-        <button class="action-btn signup-theme" style="width:100%; margin-top:8px;" onclick="closeWalletPopover(); openExternalUserProfile();">Open Full Profile & Wallet</button>
-        <button class="action-btn" style="width:100%; margin-top:6px; background:#374151; border-color:#6b7280;" onclick="logoutUser()">Sign Out</button>
+        <button type="button" class="action-btn signup-theme" style="width:100%; margin-top:8px;" onclick="closeWalletPopover(); openExternalUserProfile();">Open Full Profile & Wallet</button>
+        <button type="button" class="action-btn" style="width:100%; margin-top:6px; background:#374151; border-color:#6b7280;" onclick="logoutUser()">Sign Out</button>
     </div>
 
     <div id="admin-mini-box">
@@ -228,7 +229,7 @@
     <!-- SIGN-UP MODAL -->
     <div id="signup-modal" class="modal-overlay">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('signup-modal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeModal('signup-modal')">✕</button>
             <h3 style="color: var(--accent-green); margin-top:0;">📝 Global Secure Sign-Up</h3>
             <input type="text" id="su-name" class="custom-input" placeholder="Full Name">
             <input type="tel" id="su-phone" class="custom-input" placeholder="Mobile Number">
@@ -242,8 +243,8 @@
                 <input type="text" id="su-sponsor" class="custom-input" placeholder="Sponsor ID (Optional, e.g. MGSML2000)" oninput="verifySponsorId(this.value)">
                 <div id="sponsor-feedback" style="font-size: 11px; margin-top: -4px; margin-bottom: 8px; font-weight: bold; color: #9ca3af;">Optional: enter Sponsor ID or leave blank for root.</div>
             </div>
-            <button class="action-btn signup-theme" style="width:100%; margin-top:10px; padding:10px;" onclick="initiateFirebaseSignUp()">Save & Register Account</button>
-            <button class="action-btn google-theme" style="width:100%; margin-top:8px; padding:10px;" onclick="signInWithGoogleAccount()">Continue with Google</button>
+            <button type="button" class="action-btn signup-theme" style="width:100%; margin-top:10px; padding:10px;" onclick="initiateFirebaseSignUp()">Save & Register Account</button>
+            <button type="button" class="action-btn google-theme" style="width:100%; margin-top:8px; padding:10px;" onclick="signInWithGoogleAccount()">Continue with Google</button>
         </div>
     </div>
 
@@ -260,14 +261,14 @@
                 <div><strong>6. mPIN:</strong> <span id="sc-mpin"></span></div>
                 <div><strong>7. Sponsor:</strong> <span id="sc-sponsor" style="color:var(--gold);"></span></div>
             </div>
-            <button class="action-btn signup-theme" style="width:100%; margin-top:15px;" onclick="closeModal('success-card-modal'); checkActiveSession();">Got It / Enter Dashboard</button>
+            <button type="button" class="action-btn signup-theme" style="width:100%; margin-top:15px;" onclick="closeModal('success-card-modal'); checkActiveSession();">Got It / Enter Dashboard</button>
         </div>
     </div>
 
     <!-- SIGN-IN MODAL -->
     <div id="signin-modal" class="modal-overlay">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('signin-modal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeModal('signin-modal')">✕</button>
             <h3 style="color: var(--primary-sky); margin-top:0;">🔐 Secure Sign-In</h3>
             <p style="font-size: 11px; color: #9ca3af;">Enter your Gmail / User ID and password to sign in & save session.</p>
             <input type="text" id="si-identifier" class="custom-input" placeholder="Gmail Address or User ID" oninput="lookupUserIdByEmail(this.value, 'si-id-preview'); clearSignInError();">
@@ -277,8 +278,8 @@
                 <button type="button" id="toggle-si-pass-btn" onclick="togglePasswordVisibility('si-password', 'toggle-si-pass-btn')" style="position: absolute; right: 8px; background: #1f2937; color: #38bdf8; border: 1px solid #374151; border-radius: 4px; padding: 4px 8px; font-size: 10px; font-weight: 800; cursor: pointer;">SHOW</button>
             </div>
             <div id="si-error-msg" style="display: none; color: #ef4444; background: rgba(239, 68, 68, 0.12); border: 1px solid #ef4444; padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-top: 4px;"></div>
-            <button class="action-btn signup-theme" style="width:100%; margin-top:10px; padding:10px;" onclick="processSignIn()">Sign In & Save</button>
-            <button class="action-btn google-theme" style="width:100%; margin-top:8px; padding:10px;" onclick="signInWithGoogleAccount()">Sign in with Google</button>
+            <button type="button" class="action-btn signup-theme" style="width:100%; margin-top:10px; padding:10px;" onclick="processSignIn()">Sign In & Save</button>
+            <button type="button" class="action-btn google-theme" style="width:100%; margin-top:8px; padding:10px;" onclick="signInWithGoogleAccount()">Sign in with Google</button>
             <div style="text-align: right; margin-top: 10px;">
                 <span style="font-size: 11px; color: var(--primary-sky); cursor: pointer; text-decoration: underline;" onclick="openForgotPassword()">Forgot Password?</span>
             </div>
@@ -288,24 +289,24 @@
     <!-- FORGOT PASSWORD MODAL -->
     <div id="forgot-modal" class="modal-overlay">
         <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('forgot-modal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeModal('forgot-modal')">✕</button>
             <h3 style="color: var(--gold); margin-top:0;">🔄 Reset Password</h3>
             <input type="email" id="fp-email" class="custom-input" placeholder="Enter your registered Gmail" oninput="clearForgotError();">
             <div id="fp-status-msg" style="display: none; padding: 8px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; margin-top: 4px;"></div>
-            <button class="action-btn" style="width:100%; margin-top:10px; background:linear-gradient(135deg, #f59e0b, #d97706);" onclick="sendPasswordResetLink()">Send Reset Link</button>
+            <button type="button" class="action-btn" style="width:100%; margin-top:10px; background:linear-gradient(135deg, #f59e0b, #d97706);" onclick="sendPasswordResetLink()">Send Reset Link</button>
         </div>
     </div>
 
-    <!-- MASTER ADMIN CMS MODAL (ALL CONTROLS RESTORED) -->
+    <!-- MASTER ADMIN CMS MODAL -->
     <div id="admin-panel-modal" class="modal-overlay">
         <div class="modal-box" style="max-width:650px;">
-            <button class="modal-close" onclick="closeModal('admin-panel-modal')">✕</button>
+            <button type="button" class="modal-close" onclick="closeModal('admin-panel-modal')">✕</button>
             <h3 style="color: var(--danger); margin-top:0;">🔐 Master Admin CMS - Ecosystem Control</h3>
 
             <div style="background:#030712; padding:12px; border-radius:8px; border:1px solid #1f2937; margin-bottom:12px;">
                 <span style="font-size:12px; font-weight:bold; color:var(--gold);">Change Admin Security Password:</span>
                 <input type="text" id="new-admin-pass" class="custom-input" placeholder="Enter new custom admin password">
-                <button class="action-btn" style="background:linear-gradient(135deg, #f59e0b, #d97706); width:100%; margin-top:5px;" onclick="updateAdminPassword()">Update Admin Password</button>
+                <button type="button" class="action-btn" style="background:linear-gradient(135deg, #f59e0b, #d97706); width:100%; margin-top:5px;" onclick="updateAdminPassword()">Update Admin Password</button>
             </div>
 
             <div style="background:#030712; padding:12px; border-radius:8px; border:1px solid #10b981; margin-bottom:12px;">
@@ -320,7 +321,7 @@
 
             <div style="background:#030712; padding:12px; border-radius:8px; border:1px solid #1f2937; margin-bottom:12px;">
                 <textarea id="admin-broadcast-input" class="custom-input" style="height:70px;" placeholder="Broadcast message..."></textarea>
-                <button class="action-btn signup-theme" style="width:100%;" onclick="saveBroadcastCMS()">Save Broadcast Message</button>
+                <button type="button" class="action-btn signup-theme" style="width:100%;" onclick="saveBroadcastCMS()">Save Broadcast Message</button>
             </div>
 
             <p style="font-size:12px; font-weight:bold; color:var(--accent-green);">Select Active Sign-Up Bonus Token & Amount:</p>
@@ -343,17 +344,68 @@
         const globalTokens = ["STAR","MG","SCS","MLF","MTR","BULT","JKR","MGSML","BLH","BRH","HRM","DOJI","SGP","ULG","BWD","SKY","RKT","GME","SSR","TPY"];
         const masterButtons = ["MGSML Games Hub","Dashboard Home","Social Club","Chart Club","Mini Sky Exchange","Free Mining","Ads & Tasks","Sky Games","MGSML Shopping Store","Digital Products","Shareholders","Broadcast","Affiliate","User Profile"];
 
-        let adminData = { links: {}, apkDownloadUrl: "", tokensConfig: { selectedToken: "SKY", tokenAmount: 500 }, referralConfig: { token: "SKY", amount: 100 }, broadcastMessage: "Welcome to MGSML Sky Project!" };
-        let unsubscribeCms = null, unsubscribeSession = null, failedAttempts = 0, isLockedOut = false;
+        let adminData = { links: {}, apkDownloadUrl: "", tokensConfig: { selectedToken: "SKY", tokenAmount: 550 }, referralConfig: { token: "SKY", amount: 100 }, broadcastMessage: "Welcome to MGSML Sky Project!" };
+        let unsubscribeCms = null, unsubscribeSession = null, failedAttempts = 0, isLockedOut = false, isSigningOut = false;
 
         function safeId(name) { return name.replace(/[^a-zA-Z0-9]/g, '_'); }
+        function escapeAttr(val) { return String(val || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
         function normalizeSponsorId(rawInput) {
             const s = (rawInput || "").trim().toUpperCase().replace(/\s+/g, "");
             if (!s) return "";
             return /^\d+$/.test(s) ? USER_ID_PREFIX + s : s;
         }
+        function resolveCanonicalUid(raw) {
+            const s = String(raw || "").trim().replace(/\s+/g, "");
+            if (!s || s.includes("@")) return "";
+            return /^\d+$/.test(s) ? USER_ID_PREFIX + s : s.toUpperCase();
+        }
+        function writeSharedSession(uid, email) {
+            const cleanUid = resolveCanonicalUid(uid);
+            const cleanEmail = String(email || "").trim().toLowerCase();
+            if (cleanUid) {
+                localStorage.setItem('mgsml_active_user', cleanUid);
+                localStorage.setItem('mgsml_uid', cleanUid);
+            }
+            if (cleanEmail) {
+                localStorage.setItem('mgsml_active_email', cleanEmail);
+            }
+        }
+        async function hydrateSessionFromEmail(email) {
+            const cleanEmail = String(email || "").trim().toLowerCase();
+            if (!cleanEmail) return "";
+            try {
+                const snap = await db.collection("users").where("email", "==", cleanEmail).limit(1).get();
+                if (snap.empty) return "";
+                const doc = snap.docs[0];
+                const uid = resolveCanonicalUid((doc.data() && doc.data().userId) || doc.id);
+                if (uid) writeSharedSession(uid, cleanEmail);
+                return uid;
+            } catch (e) {
+                return "";
+            }
+        }
         function isAndroidOrMobileWebView() { return /Android|wv|WebView|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); }
-        function navigateToTargetUrl(url) { if (url && url.startsWith("http")) window.location.href = url; }
+        function appendSessionParams(url, uid, email) {
+            if (!url) return url;
+            const cleanUid = resolveCanonicalUid(uid);
+            const sep = url.includes("?") ? "&" : "?";
+            const parts = [];
+            if (cleanUid) parts.push("uid=" + encodeURIComponent(cleanUid));
+            if (email) parts.push("email=" + encodeURIComponent(String(email).trim().toLowerCase()));
+            return parts.length ? url + sep + parts.join("&") : url;
+        }
+        function navigateToTargetUrl(url) {
+            if (!url || !/^https?:\/\//i.test(url)) return;
+            if (window.Android && typeof window.Android.openUrl === "function") {
+                window.Android.openUrl(url);
+                return;
+            }
+            if (window.Sketchware && typeof window.Sketchware.openUrl === "function") {
+                window.Sketchware.openUrl(url);
+                return;
+            }
+            window.location.href = url;
+        }
         function isSessionExpired(lastActiveIso) {
             const ms = lastActiveIso ? Date.parse(lastActiveIso) : NaN;
             return Number.isNaN(ms) || (Date.now() - ms) > SESSION_MAX_MS;
@@ -361,12 +413,15 @@
         function clearExpiredSessionUI() {
             if (unsubscribeSession) { unsubscribeSession(); unsubscribeSession = null; }
             localStorage.removeItem('mgsml_active_user');
+            localStorage.removeItem('mgsml_uid');
+            localStorage.removeItem('mgsml_active_email');
             document.getElementById('userProfilePill').style.display = 'none';
             document.getElementById('authGroup').style.display = 'flex';
         }
         async function touchUserActivity(uid) {
-            if (!uid) return;
-            try { await db.collection("users").doc(uid).set({ lastActive: new Date().toISOString() }, { merge: true }); } catch (e) {}
+            const cleanUid = resolveCanonicalUid(uid);
+            if (!cleanUid) return;
+            try { await db.collection("users").doc(cleanUid).set({ lastActive: new Date().toISOString() }, { merge: true }); } catch (e) {}
         }
         function togglePasswordVisibility(inputId, btnId) {
             const el = document.getElementById(inputId), btn = document.getElementById(btnId);
@@ -467,7 +522,7 @@
             }
 
             const bonusTokenName = (adminData.tokensConfig && adminData.tokensConfig.selectedToken) || "SKY";
-            const bonusAmount = Number((adminData.tokensConfig && adminData.tokensConfig.tokenAmount) ?? 500) || 500;
+            const bonusAmount = Number((adminData.tokensConfig && adminData.tokensConfig.tokenAmount) ?? 550) || 550;
             const refBonusToken = (adminData.referralConfig && adminData.referralConfig.token) || "SKY";
             const refBonusAmount = Number((adminData.referralConfig && adminData.referralConfig.amount) ?? 100) || 100;
 
@@ -478,7 +533,7 @@
             const finalRecord = {
                 name, phone: phone || "", email: email.toLowerCase(), password: password || "", mpin: mpin || "",
                 sponsor: sponsorActualId, sponsorName, userId: newUserId, tokenName: bonusTokenName, tokenBalance: bonusAmount,
-                wallets: initialWallets, createdAt: new Date().toISOString(), lastActive: new Date().toISOString()
+                signupBonus: bonusAmount, wallets: initialWallets, createdAt: new Date().toISOString(), lastActive: new Date().toISOString()
             };
             await db.collection("users").doc(newUserId).set(finalRecord);
 
@@ -491,7 +546,8 @@
                         const d = snap.data();
                         const wallets = Object.assign({}, d.wallets || {});
                         wallets[refBonusToken] = (Number(wallets[refBonusToken] ?? 0) || 0) + refBonusAmount;
-                        t.set(sponsorRef, { wallets }, { merge: true });
+                        const prevRef = Number(d.referralRewards ?? 0) || 0;
+                        t.set(sponsorRef, { wallets, referralRewards: prevRef + refBonusAmount }, { merge: true });
                     });
                 } catch (e) {}
             }
@@ -529,7 +585,7 @@
                 }
 
                 const newUserId = created.finalRecord.userId;
-                localStorage.setItem('mgsml_active_user', newUserId);
+                writeSharedSession(newUserId, email);
                 closeModal('signup-modal');
 
                 document.getElementById('sc-userid').innerText = newUserId;
@@ -554,15 +610,17 @@
             let userIdKey = "";
             if (!snap.empty) {
                 const d = snap.docs[0].data();
-                userIdKey = d.userId || snap.docs[0].id;
-                await db.collection("users").doc(userIdKey).set({ lastActive: new Date().toISOString() }, { merge: true });
+                userIdKey = resolveCanonicalUid(d.userId || snap.docs[0].id);
+                if (userIdKey) {
+                    await db.collection("users").doc(userIdKey).set({ lastActive: new Date().toISOString() }, { merge: true });
+                }
             } else {
                 const created = await createUserRecordAndRewardSponsor({
                     name: displayName, phone: gUser.phoneNumber || "", email, password: "", mpin: "", sponsorInput: ""
                 });
-                userIdKey = created.finalRecord.userId;
+                userIdKey = resolveCanonicalUid(created.finalRecord.userId);
             }
-            localStorage.setItem('mgsml_active_user', userIdKey);
+            if (userIdKey) writeSharedSession(userIdKey, email);
             closeModal('signin-modal'); closeModal('signup-modal');
             checkActiveSession();
         }
@@ -594,12 +652,12 @@
             const raw = (emailInput || "").trim();
             if (!raw || raw.length < 4) { previewEl.innerText = ""; return; }
             try {
-                if (raw.toUpperCase().startsWith(USER_ID_PREFIX)) {
-                    const uid = raw.toUpperCase();
-                    const snap = await db.collection("users").doc(uid).get();
+                const possibleUid = resolveCanonicalUid(raw);
+                if (possibleUid) {
+                    const snap = await db.collection("users").doc(possibleUid).get();
                     if (snap.exists) {
                         const d = snap.data();
-                        previewEl.innerText = `✔ Found ID: ${d.userId || uid} (${d.name || 'Member'})`;
+                        previewEl.innerText = `✔ Found ID: ${resolveCanonicalUid(d.userId || possibleUid)} (${d.name || 'Member'})`;
                         return;
                     }
                 }
@@ -608,7 +666,8 @@
                 if (snap.empty && raw !== lower) snap = await db.collection("users").where("email", "==", raw).limit(1).get();
                 if (!snap.empty) {
                     const d = snap.docs[0].data();
-                    previewEl.innerText = `✔ Found ID: ${d.userId || snap.docs[0].id} (${d.name || 'Member'})`;
+                    const canonical = resolveCanonicalUid(d.userId || snap.docs[0].id);
+                    previewEl.innerText = `✔ Found ID: ${canonical || snap.docs[0].id} (${d.name || 'Member'})`;
                 } else {
                     previewEl.innerText = "";
                 }
@@ -625,12 +684,12 @@
                 let userDoc = null, userIdKey = "";
                 let targetEmail = identifier.includes("@") ? identifier.toLowerCase() : "";
 
-                if (identifier.toUpperCase().startsWith(USER_ID_PREFIX)) {
-                    userIdKey = identifier.toUpperCase().replace(/\s+/g, "");
-                    const snap = await db.collection("users").doc(userIdKey).get();
+                const possibleUid = resolveCanonicalUid(identifier);
+                if (possibleUid) {
+                    const snap = await db.collection("users").doc(possibleUid).get();
                     if (snap.exists) {
                         userDoc = snap.data();
-                        userIdKey = userDoc.userId || userIdKey;
+                        userIdKey = resolveCanonicalUid(userDoc.userId || possibleUid);
                         targetEmail = (userDoc.email || targetEmail || "").trim().toLowerCase();
                     }
                 } else {
@@ -639,17 +698,16 @@
                     if (snap.empty) snap = await db.collection("users").where("email", "==", identifier).limit(1).get();
                     if (!snap.empty) {
                         userDoc = snap.docs[0].data();
-                        userIdKey = userDoc.userId || snap.docs[0].id;
+                        userIdKey = resolveCanonicalUid(userDoc.userId || snap.docs[0].id);
                         targetEmail = (userDoc.email || lower).trim().toLowerCase();
                     }
                 }
 
-                let authSucceeded = false, authUser = null;
+                let authSucceeded = false;
                 if (targetEmail) {
                     try {
-                        const cred = await auth.signInWithEmailAndPassword(targetEmail, password);
+                        await auth.signInWithEmailAndPassword(targetEmail, password);
                         authSucceeded = true;
-                        authUser = cred.user;
                     } catch (authErr) { authSucceeded = false; }
                 }
 
@@ -665,12 +723,18 @@
                     return;
                 }
 
-                const activeUid = (userDoc && userDoc.userId) || userIdKey || (authUser && authUser.uid) || targetEmail;
-                if (userIdKey) {
-                    try { await db.collection("users").doc(userIdKey).set({ lastActive: new Date().toISOString() }, { merge: true }); } catch (e) {}
+                let activeUid = resolveCanonicalUid((userDoc && userDoc.userId) || userIdKey);
+                if (!activeUid && targetEmail) {
+                    activeUid = await hydrateSessionFromEmail(targetEmail);
+                }
+                if (!activeUid) {
+                    showSignInError('Member ID not found for this account.');
+                    return;
                 }
 
-                localStorage.setItem('mgsml_active_user', activeUid);
+                try { await db.collection("users").doc(activeUid).set({ lastActive: new Date().toISOString() }, { merge: true }); } catch (e) {}
+
+                writeSharedSession(activeUid, targetEmail);
                 alert(`Sign-In Successful!\nWelcome, ${(userDoc && userDoc.name) || 'Member'} (${activeUid})`);
                 closeModal('signin-modal');
                 checkActiveSession();
@@ -679,43 +743,99 @@
             }
         }
 
-        function getTokenBalance(data, tokenName) {
+        function getMergedTokenBalance(data = {}, tokenName = "SKY") {
             const upper = tokenName.toUpperCase();
-            if (data.wallets && typeof data.wallets === 'object') {
-                if (data.wallets[tokenName] !== undefined) return Number(data.wallets[tokenName]) || 0;
-                const k = Object.keys(data.wallets).find(x => x.toUpperCase() === upper);
-                if (k) return Number(data.wallets[k]) || 0;
-            }
-            if (upper === "SKY") return Number(data.tokenBalance ?? data.skyBalance ?? 0) || 0;
-            return Number(data[tokenName.toLowerCase() + "Balance"] ?? 0) || 0;
+            const lower = tokenName.toLowerCase();
+            const wallets = (data.wallets && typeof data.wallets === "object") ? data.wallets : {};
+            const walletVal = wallets[tokenName] ?? wallets[upper] ?? wallets[lower] ?? 0;
+            const legacyFieldVal = data[lower + "Balance"] ?? data["legacy" + tokenName] ?? data["old" + tokenName] ?? 0;
+            const baseSky = upper === "SKY" ? Math.max(
+                Number(data.tokenBalance ?? 0) || 0,
+                Number(data.skyBalance ?? 0) || 0,
+                Number(data.signupBonus ?? 0) || 0,
+                Number(data.miningEarned ?? 0) || 0,
+                Number(data.referralRewards ?? 0) || 0
+            ) : 0;
+            return Math.max(Number(walletVal) || 0, Number(legacyFieldVal) || 0, baseSky);
         }
 
         function renderAllTokenBalancesUI(data, uid) {
+            const canonicalUid = resolveCanonicalUid(uid || data.userId);
             const activeTk = data.tokenName || "SKY";
-            document.getElementById('navSkyBal').innerText = getTokenBalance(data, activeTk);
-            document.getElementById('navTokenName').innerText = activeTk;
-            document.getElementById('navSummaryBadges').innerText = `BLH:${getTokenBalance(data, "BLH")} JKR:${getTokenBalance(data, "JKR")}`;
-            document.getElementById('popoverUidLabel').innerText = uid || "";
+            const activeBal = getMergedTokenBalance(data, activeTk);
+            const refBal = Number(data.referralRewards ?? 0) || 0;
+            const miningBal = Number(data.miningEarned ?? 0) || 0;
+            document.getElementById('popoverUidLabel').innerText = canonicalUid || "";
+            document.getElementById('walletPopoverSummary').innerText = `${activeTk}: ${activeBal} | Mining: ${miningBal} | Ref: ${refBal}`;
             document.getElementById('walletPopoverList').innerHTML = globalTokens.map(tk =>
-                `<div class="wallet-popover-row"><span>${tk}</span><span>${getTokenBalance(data, tk)}</span></div>`
+                `<div class="wallet-popover-row"><span>${tk}</span><span>${getMergedTokenBalance(data, tk)}</span></div>`
             ).join("");
         }
 
-        function checkActiveSession() {
-            const activeUserId = localStorage.getItem('mgsml_active_user');
-            if (!activeUserId) { clearExpiredSessionUI(); return; }
+        function attachUserSnapshot(activeUserId) {
+            const canonicalUid = resolveCanonicalUid(activeUserId);
+            if (!canonicalUid) { clearExpiredSessionUI(); return; }
             if (unsubscribeSession) unsubscribeSession();
-            unsubscribeSession = db.collection("users").doc(activeUserId).onSnapshot((doc) => {
+            unsubscribeSession = db.collection("users").doc(canonicalUid).onSnapshot((doc) => {
                 if (!doc.exists) { clearExpiredSessionUI(); return; }
                 const data = doc.data();
                 if (isSessionExpired(data.lastActive)) { clearExpiredSessionUI(); return; }
+                writeSharedSession(canonicalUid, data.email || localStorage.getItem('mgsml_active_email') || "");
                 document.getElementById('authGroup').style.display = 'none';
                 document.getElementById('userProfilePill').style.display = 'flex';
-                renderAllTokenBalancesUI(data, activeUserId);
+                renderAllTokenBalancesUI(data, canonicalUid);
             }, (e) => console.error("Session sync error:", e));
         }
 
-        function logoutUser() { auth.signOut().finally(() => { clearExpiredSessionUI(); location.reload(); }); }
+        async function checkActiveSession() {
+            const params = new URLSearchParams(window.location.search);
+            const urlUid = resolveCanonicalUid(params.get("uid") || "");
+            const urlEmail = (params.get("email") || "").trim().toLowerCase();
+            const storedRaw = localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "";
+            let activeUserId = resolveCanonicalUid(storedRaw) || urlUid;
+            const emailForHydration = urlEmail || localStorage.getItem('mgsml_active_email') || (storedRaw.includes("@") ? storedRaw : "");
+
+            if (!activeUserId && emailForHydration) {
+                activeUserId = await hydrateSessionFromEmail(emailForHydration);
+            }
+            if (!activeUserId) { clearExpiredSessionUI(); return; }
+            writeSharedSession(activeUserId, emailForHydration);
+            attachUserSnapshot(activeUserId);
+        }
+
+        function bindSharedAuthState() {
+            auth.onAuthStateChanged(async (user) => {
+                if (isSigningOut) return;
+                if (user && user.email) {
+                    const email = user.email.trim().toLowerCase();
+                    const storedRaw = localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "";
+                    let uid = resolveCanonicalUid(storedRaw);
+                    if (!uid) {
+                        uid = await hydrateSessionFromEmail(email);
+                    }
+                    if (uid) {
+                        writeSharedSession(uid, email);
+                        attachUserSnapshot(uid);
+                    } else {
+                        localStorage.setItem('mgsml_active_email', email);
+                    }
+                } else {
+                    const storedRaw = localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "";
+                    if (!resolveCanonicalUid(storedRaw) && !storedRaw.includes("@")) {
+                        clearExpiredSessionUI();
+                    }
+                }
+            });
+        }
+
+        function logoutUser() {
+            isSigningOut = true;
+            auth.signOut().finally(() => {
+                isSigningOut = false;
+                clearExpiredSessionUI();
+                location.reload();
+            });
+        }
 
         function renderFloatingButtons() {
             const ws = document.getElementById('floatingWorkspace');
@@ -729,8 +849,9 @@
                     if (btnName === "Broadcast") { showBroadcastWithAnimation(adminData.broadcastMessage); return; }
                     const target = adminData.links && adminData.links[btnName];
                     if (target) {
-                        const uid = localStorage.getItem('mgsml_active_user');
-                        navigateToTargetUrl(uid ? target + (target.includes("?") ? "&" : "?") + "uid=" + encodeURIComponent(uid) : target);
+                        const uid = resolveCanonicalUid(localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "");
+                        const email = localStorage.getItem('mgsml_active_email');
+                        navigateToTargetUrl(appendSessionParams(target, uid, email));
                     }
                 };
                 ws.appendChild(pill);
@@ -755,7 +876,7 @@
             if (tokenContainer) {
                 tokenContainer.innerHTML = globalTokens.map(tk => {
                     const checked = adminData.tokensConfig && adminData.tokensConfig.selectedToken === tk ? "checked" : "";
-                    const amt = checked ? (adminData.tokensConfig.tokenAmount ?? 500) : 500;
+                    const amt = checked ? (adminData.tokensConfig.tokenAmount ?? 550) : 550;
                     return `<div style="display:flex;justify-content:space-between;gap:8px;"><label style="font-size:11px;"><input type="radio" name="activeTokenRadio" id="radio-${safeId(tk)}" ${checked} onchange="saveTokenConfig()"> ${tk}</label><input type="number" id="token-amt-${safeId(tk)}" class="custom-input" style="margin:0;width:35%;" value="${amt}" onchange="saveTokenConfig()"></div>`;
                 }).join("");
             }
@@ -771,7 +892,7 @@
             if (linkContainer) {
                 linkContainer.innerHTML = masterButtons.map(btn => {
                     const val = (adminData.links && adminData.links[btn]) || "";
-                    return `<div style="display:flex;gap:6px;"><input type="text" id="admin-link-${safeId(btn)}" class="custom-input" style="margin:0;flex:1;" value="${val}" placeholder="${btn} URL"><button class="action-btn signup-theme" onclick="saveSingleLink('${btn}')">Save</button></div>`;
+                    return `<div style="display:flex;gap:6px;"><input type="text" id="admin-link-${safeId(btn)}" class="custom-input" style="margin:0;flex:1;" value="${escapeAttr(val)}" placeholder="${btn} URL"><button type="button" class="action-btn signup-theme" onclick="saveSingleLink('${btn}')">Save</button></div>`;
                 }).join("");
             }
         }
@@ -785,7 +906,7 @@
         }
 
         async function saveTokenConfig() {
-            let selectedToken = "SKY", tokenAmount = 500;
+            let selectedToken = "SKY", tokenAmount = 550;
             globalTokens.forEach(tk => {
                 const r = document.getElementById('radio-' + safeId(tk));
                 if (r && r.checked) {
@@ -824,6 +945,14 @@
         function triggerApkDownload() {
             const url = (document.getElementById('admin-apk-link-input').value || adminData.apkDownloadUrl || "").trim();
             if (!/^https?:\/\//i.test(url)) { alert("Save APK URL first"); return; }
+            if (window.Android && typeof window.Android.downloadFile === "function") {
+                window.Android.downloadFile(url, "MGSML-SKY.apk");
+                return;
+            }
+            if (window.Sketchware && typeof window.Sketchware.downloadFile === "function") {
+                window.Sketchware.downloadFile(url, "MGSML-SKY.apk");
+                return;
+            }
             navigateToTargetUrl(url);
         }
 
@@ -846,23 +975,24 @@
                     inputElem.value = "";
                     document.getElementById('admin-mini-box').style.display = "none";
                     openModal('admin-panel-modal');
-                } else {
-                    failedAttempts++;
-                    if (failedAttempts >= 3) { isLockedOut = true; inputElem.disabled = true; setTimeout(() => { isLockedOut = false; inputElem.disabled = false; failedAttempts = 0; }, 300000); }
+                } else if (++failedAttempts >= 3) {
+                    isLockedOut = true; inputElem.disabled = true;
+                    setTimeout(() => { isLockedOut = false; inputElem.disabled = false; failedAttempts = 0; }, 300000);
                 }
             } catch (e) {}
         }
 
         function openExternalUserProfile() {
-            const uid = localStorage.getItem('mgsml_active_user');
+            const uid = resolveCanonicalUid(localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "");
+            const email = localStorage.getItem('mgsml_active_email');
             const url = adminData.links && adminData.links["User Profile"];
             if (!uid) { openModal('signin-modal'); return; }
-            if (url) navigateToTargetUrl(url + (url.includes("?") ? "&" : "?") + "uid=" + encodeURIComponent(uid));
+            if (url) navigateToTargetUrl(appendSessionParams(url, uid, email));
         }
 
         function showBroadcastWithAnimation(messageText) {
             const c = document.getElementById('broadcast-content-area');
-            c.innerHTML = messageText.split(' ').map((w, i) => `<span class="broadcast-word" style="animation-delay:${i * 0.03}s">${w} </span>`).join('');
+            c.innerHTML = (messageText || "").split(' ').map((w, i) => `<span class="broadcast-word" style="animation-delay:${i * 0.03}s">${w} </span>`).join('');
             openModal('broadcast-modal');
         }
         function closeBroadcastModal() { closeModal('broadcast-modal'); }
@@ -872,11 +1002,12 @@
         function closeWalletPopover() { document.getElementById('walletPopover').style.display = 'none'; }
         function handleBrandClick(e) { e.stopPropagation(); const b = document.getElementById('admin-mini-box'); b.style.display = b.style.display === 'flex' ? 'none' : 'flex'; if (b.style.display === 'flex') document.getElementById('admin-sec-pass').focus(); }
         async function handleEnterHomeClick() {
-            const uid = localStorage.getItem('mgsml_active_user');
+            const uid = resolveCanonicalUid(localStorage.getItem('mgsml_active_user') || localStorage.getItem('mgsml_uid') || "");
+            const email = localStorage.getItem('mgsml_active_email');
             if (!uid) { openModal('signin-modal'); return; }
             await touchUserActivity(uid);
             const t = adminData.links && adminData.links["Dashboard Home"];
-            if (t) navigateToTargetUrl(t + (t.includes("?") ? "&" : "?") + "uid=" + encodeURIComponent(uid));
+            if (t) navigateToTargetUrl(appendSessionParams(t, uid, email));
         }
 
         window.addEventListener('click', (e) => {
@@ -906,6 +1037,7 @@
         window.onload = function() {
             renderFloatingButtons();
             loadAdminData();
+            bindSharedAuthState();
             handleGoogleRedirectOnLoad();
             checkActiveSession();
         };
